@@ -29,20 +29,42 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const CALL =
-  "Tomorrow BTC pushes higher toward $50,000 as the quantum-encryption panic keeps unwinding after OpenAI and Anthropic said the flaw poses no immediate threat and BlackRock, Coinbase and Fidelity backed a quantum-resistant signature plan. " +
+  "Tomorrow BTC keeps grinding higher toward $50,000 as the quantum-encryption panic unwinds after OpenAI and Anthropic said the flaw poses no immediate threat and BlackRock, Coinbase and Fidelity backed a quantum-resistant signature plan. " +
   "The call is dead if BTC closes below $45,000.";
 
 function main(): void {
-  // Gate check: 1-400 characters, not only white space, exactly two sentences.
+  // Gate check: 1-400 characters, not only white space, exactly two sentences,
+  // a named upside target and a checkable invalidation level, and no sloppy
+  // spacing or stray sentence fragments.
   if (CALL.length < 1 || CALL.length > 400) {
     throw new Error(`call is ${CALL.length} characters, outside the 1-400 gate`);
   }
   if (CALL.trim().length === 0) {
     throw new Error("call is only white space");
   }
+  if (CALL.includes("  ")) {
+    throw new Error("call contains a double space");
+  }
   const sentences = CALL.split(/(?<=[.!?])\s+/).filter((s) => s.length > 0);
   if (sentences.length !== 2) {
     throw new Error(`expected exactly 2 sentences, got ${sentences.length}`);
+  }
+  for (const s of sentences) {
+    if (!/[.!?]$/.test(s)) {
+      throw new Error(`sentence does not end with terminal punctuation: ${s}`);
+    }
+  }
+  // The call must name both its target ($50,000) and its invalidation
+  // level ($45,000), and they must be different levels.
+  const levels = [...CALL.matchAll(/\$\d{1,3}(?:,\d{3})+/g)].map((m) => m[0]);
+  if (!levels.includes("$50,000")) {
+    throw new Error("call is missing its $50,000 target");
+  }
+  if (!levels.includes("$45,000")) {
+    throw new Error("call is missing its $45,000 invalidation level");
+  }
+  if (new Set(levels).size < 2) {
+    throw new Error("target and invalidation level must be different levels");
   }
 
   mkdirSync("/output", { recursive: true });
