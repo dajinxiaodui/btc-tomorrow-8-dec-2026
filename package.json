@@ -1,0 +1,1 @@
+{"description":"Writes tomorrow's BTC price call to /output/entry.txt","license":"MIT","name":"btc-tomorrow-8-dec-2026","private":true,"type":"module","version":"1.0.0"}
